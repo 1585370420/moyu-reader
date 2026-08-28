@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         工作助手 · 摸鱼小说阅读器
 // @namespace    moyu-reader
-// @version      1.3.2
+// @version      1.4.0
 // @description  低调小说阅读器：右下角假广告角标，跨标签页/跨网站同步，支持滚动与翻页双模式。
 // @author       1585370420
 // @match        *://*/*
@@ -163,7 +163,11 @@
   // ---------- 油猴跨站存储 ----------
   function gs(key, val) { try { if (typeof GM_setValue === 'function') { GM_setValue(key, val); return; } localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
   function gg(key, def) { try { if (typeof GM_getValue === 'function') { var v = GM_getValue(key); return v === undefined || v === null ? def : v; } var r = localStorage.getItem(key); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
+  var _lastSig = '';
   function saveState() {
+    var sig = (state.book ? state.book.name : '') + '|' + state.chapterIndex + '|' + state.pageIndex + '|' + Math.round(pageView.scrollTop || 0) + '|' + settings.mode;
+    if (sig === _lastSig) return;
+    _lastSig = sig;
     gs('moyu', { book: state.book, chapterIndex: state.chapterIndex, pageIndex: state.pageIndex, scrollTop: pageView.scrollTop, mode: settings.mode });
   }
   function saveSettings() { gs('moyu_settings', settings); }
@@ -408,6 +412,9 @@
   }
   function atBottom() { return pageView.scrollTop + pageView.clientHeight >= pageView.scrollHeight - 24; }
   function atTop() { return pageView.scrollTop <= 0; }
+  // 跨章节防抖：避免按住方向键/多次触发时连续狂跳章节
+  var lastChapterNav = 0;
+  function chapterNavOk() { var now = Date.now(); if (now - lastChapterNav < 400) return false; lastChapterNav = now; return true; }
   function onScroll() {
     if (settings.mode === 'page') { nextBar.classList.remove('show'); return; }
     nextBar.classList.toggle('show', atBottom() && state.book && state.chapterIndex < state.book.chapters.length - 1);
@@ -419,9 +426,9 @@
     if (!state.book) return;
     if (settings.mode === 'page') {
       if (state.pageIndex < state.pages.length - 1) { state.pageIndex++; renderPage(); saveState(); }
-      else if (state.chapterIndex < state.book.chapters.length - 1) showChapter(state.chapterIndex + 1, 0, 0);
+      else if (state.chapterIndex < state.book.chapters.length - 1 && chapterNavOk()) showChapter(state.chapterIndex + 1, 0, 0);
     } else {
-      if (atBottom() && state.chapterIndex < state.book.chapters.length - 1) showChapter(state.chapterIndex + 1, 0, 0);
+      if (atBottom() && state.chapterIndex < state.book.chapters.length - 1) { if (chapterNavOk()) showChapter(state.chapterIndex + 1, 0, 0); }
       else { pageView.scrollTop += Math.round(settings.size * settings.line * 3); onScroll(); saveState(); }
     }
   }
@@ -429,9 +436,9 @@
     if (!state.book) return;
     if (settings.mode === 'page') {
       if (state.pageIndex > 0) { state.pageIndex--; renderPage(); saveState(); }
-      else if (state.chapterIndex > 0) showChapter(state.chapterIndex - 1, 999999, 0);
+      else if (state.chapterIndex > 0 && chapterNavOk()) showChapter(state.chapterIndex - 1, 999999, 0);
     } else {
-      if (atTop() && state.chapterIndex > 0) showChapter(state.chapterIndex - 1, 0, 999999);
+      if (atTop() && state.chapterIndex > 0) { if (chapterNavOk()) showChapter(state.chapterIndex - 1, 0, 999999); }
       else { pageView.scrollTop -= Math.round(settings.size * settings.line * 3); onScroll(); saveState(); }
     }
   }
