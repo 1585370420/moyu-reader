@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         工作助手 · 摸鱼小说阅读器
 // @namespace    moyu-reader
-// @version      1.2.0
+// @version      1.3.0
 // @description  低调小说阅读器：右下角假广告角标，跨标签页/跨网站同步，支持滚动与翻页双模式。
 // @author       1585370420
 // @match        *://*/*
@@ -45,6 +45,9 @@
 '#adBody .s{font-size:12px;color:#777;margin-top:3px;line-height:1.5;}' +
 '#reader{position:fixed;right:18px;bottom:18px;z-index:2147483647;width:min(520px,94vw);height:min(680px,88vh);background:var(--rbg,#fffdf6);border:1px solid #d7d7d7;border-radius:10px;box-shadow:0 16px 48px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden;color:var(--rfg,#3b3b3b);font-family:system-ui,"Microsoft YaHei",sans-serif;}' +
 '#reader.open{display:flex;}' +
+'#reader .resize-h{position:absolute;right:2px;bottom:2px;width:18px;height:18px;z-index:12;cursor:nwse-resize;}' +
+'#reader .resize-h::after{content:"";position:absolute;right:4px;bottom:4px;width:0;height:0;border-left:5px solid transparent;border-top:5px solid transparent;border-right:5px solid rgba(0,0,0,.28);border-bottom:5px solid rgba(0,0,0,.28);border-radius:1px;}' +
+'#reader .resize-h:hover::after{border-right-color:#5b8def;border-bottom-color:#5b8def;}' +
 '#rHead{height:36px;flex:none;display:flex;align-items:center;gap:8px;background:var(--rh,#f3f3f3);border-bottom:1px solid #e3e3e3;padding:0 10px;font-size:13px;cursor:grab;color:#444;}' +
 '#rHead .appdot{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,#5b8def,#3d6ac9);flex:none;}' +
 '#rHead .tm{font-weight:600;color:#444;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
@@ -78,10 +81,28 @@
 '#toc div{padding:10px 14px;font-size:13px;color:#444;border-bottom:1px solid #f4f4f4;cursor:pointer;}' +
 '#toc div:hover{background:#f7f7f7;}' +
 '#toc div.cur{background:#fdf4d8;color:#8a6d1a;font-weight:600;}' +
-'#settings{flex:1;overflow-y:auto;padding:14px;font-size:13px;color:#444;}' +
-'#settings label{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f5f5f5;}' +
-'#settings input[type=range]{width:55%;}' +
-'#settings select{max-width:55%;}' +
+'#settings{flex:1;overflow-y:auto;padding:4px 16px 18px;font-size:13px;color:#444;}' +
+'.sgroup{padding:14px 0;border-bottom:1px solid #f0f0f0;}' +
+'.sgroup:last-child{border-bottom:none;}' +
+'.slabel{font-size:12px;color:#8a8f99;margin-bottom:8px;font-weight:600;}' +
+'.sel{position:relative;}' +
+'.sel-t{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;background:#fff;border:1px solid #d9d9d9;border-radius:8px;cursor:pointer;font-size:13px;color:#333;transition:border-color .15s,box-shadow .15s;}' +
+'.sel-t:hover{border-color:#b7c9ef;}' +
+'.sel.open .sel-t{border-color:#5b8def;box-shadow:0 0 0 3px rgba(91,141,239,.14);}' +
+'.sel-t .caret{color:#a7a7a7;font-size:12px;transition:transform .18s;}' +
+'.sel.open .sel-t .caret{transform:rotate(180deg);}' +
+'.sel-p{position:absolute;left:0;right:0;top:calc(100% + 5px);background:#fff;border:1px solid #e6e6e6;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:30;display:none;overflow:hidden;}' +
+'.sel.open .sel-p{display:block;}' +
+'.sel-p .opt{padding:10px 12px;cursor:pointer;font-size:13px;color:#444;transition:background .1s;}' +
+'.sel-p .opt:hover{background:#f0f5ff;}' +
+'.sel-p .opt.on{background:#eaf1fe;color:#2b5aa6;font-weight:600;}' +
+'.sel-p .opt.on::before{content:"✓ ";color:#5b8def;}' +
+'.rangewrap{display:flex;align-items:center;gap:12px;}' +
+'.rangewrap input[type=range]{flex:1;accent-color:#5b8def;}' +
+'.rn{min-width:52px;text-align:right;font-size:12px;color:#666;font-family:Consolas,Menlo,monospace;}' +
+'.btnrow{display:flex;gap:8px;flex-wrap:wrap;}' +
+'.btnrow button{flex:1;min-width:118px;height:36px;background:#fff;border:1px solid #d9d9d9;border-radius:8px;cursor:pointer;font-size:13px;color:#444;transition:border-color .15s,color .15s;}' +
+'.btnrow button:hover{border-color:#5b8def;color:#2b5aa6;}' +
 '#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(30,30,30,.92);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:2147483647;opacity:0;transition:all .25s ease;pointer-events:none;max-width:80vw;line-height:1.6;font-family:system-ui,"Microsoft YaHei",sans-serif;}' +
 '#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}' +
 '#dropHint{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;background:rgba(60,110,170,.18);border:3px dashed #5b8def;box-sizing:border-box;color:#2b5aa6;font-size:20px;font-weight:700;font-family:system-ui,"Microsoft YaHei",sans-serif;pointer-events:none;text-shadow:0 1px 4px rgba(255,255,255,.8);}' +
@@ -108,17 +129,17 @@
 '    <div id="nextBar">↓ 继续阅读：下一章 ▸</div>' +
 '    <div class="drawer" id="tocDrawer"><div class="dHead"><span>目录</span><span class="spacer"></span><button id="btnTocClose">✕</button></div><div id="toc"></div></div>' +
 '    <div class="drawer" id="setDrawer"><div class="dHead"><span>设置</span><span class="spacer"></span><button id="btnSetClose">✕</button></div><div id="settings">' +
-'      <label>阅读模式 <select id="setMode"><option value="scroll">滚动阅读</option><option value="page">分页阅读</option></select></label>' +
-'      <label>字号 <input id="setFont" type="range" min="14" max="28" step="1"></label>' +
-'      <label>行距 <input id="setLine" type="range" min="1.4" max="2.6" step="0.1"></label>' +
-'      <label>字体 <select id="setFontFam"><option value="0">宋体 / 衬线</option><option value="1">黑体 / 无衬线</option></select></label>' +
-'      <label>主题 <select id="setTheme"><option value="paper">米色(纸质)</option><option value="dark">深色(夜间)</option><option value="green">护眼绿</option></select></label>' +
-'      <label>导入 <button id="btnImport2">选择 txt / epub</button></label>' +
-'      <label>导入文件夹(书库) <button id="btnImportDir">选择文件夹</button></label>' +
+'      <div class="sgroup"><div class="slabel">阅读模式</div><div class="sel" id="selMode"><div class="sel-t"><span class="sel-val"></span><span class="caret">▾</span></div><div class="sel-p"></div></div></div>' +
+'      <div class="sgroup"><div class="slabel">字号</div><div class="rangewrap"><input type="range" id="setFont" min="14" max="28" step="1"><span class="rn" id="fontN"></span></div></div>' +
+'      <div class="sgroup"><div class="slabel">行距</div><div class="rangewrap"><input type="range" id="setLine" min="1.4" max="2.6" step="0.1"><span class="rn" id="lineN"></span></div></div>' +
+'      <div class="sgroup"><div class="slabel">字体</div><div class="sel" id="selFontFam"><div class="sel-t"><span class="sel-val"></span><span class="caret">▾</span></div><div class="sel-p"></div></div></div>' +
+'      <div class="sgroup"><div class="slabel">主题</div><div class="sel" id="selTheme"><div class="sel-t"><span class="sel-val"></span><span class="caret">▾</span></div><div class="sel-p"></div></div></div>' +
+'      <div class="sgroup"><div class="slabel">书库导入</div><div class="btnrow"><button id="btnImport2">选择 txt / epub</button><button id="btnImportDir">选择文件夹</button></div></div>' +
 '    </div></div>' +
 '    <div class="drawer" id="bookDrawer"><div class="dHead"><span>书架</span><span class="spacer"></span><button id="btnBookClose">✕</button></div><div id="books"></div></div>' +
 '  </div>' +
 '  <div id="rFoot"><button id="btnPrev" title="上一页/上一屏">‹</button><button id="btnPrevCh" title="上一章">⤒</button><span class="info" id="pageInfo"></span><button id="btnNextCh" title="下一章">⤓</button><button id="btnNext" title="下一页/下一屏">›</button></div>' +
+'  <span class="resize-h" id="resizeH"></span>' +
 '</div>' +
 '<div id="dropHint">松开鼠标，导入书籍 📚</div>' +
 '<input type="file" id="fileInput" accept=".txt,.epub" style="display:none">' +
@@ -131,10 +152,11 @@
   var tocDrawer = q('#tocDrawer'), setDrawer = q('#setDrawer'), toc = q('#toc');
   var bookDrawer = q('#bookDrawer'), books = q('#books');
   var fileInput = q('#fileInput'), folderInput = q('#folderInput'), toastEl = q('#toast'), dropHint = q('#dropHint');
+  var selMode = null, selFont = null, selTheme = null;
 
   var state = { book: null, chapterIndex: 0, pageIndex: 0, pages: [] };
   var lastWasReader = false, toastTimer = null;
-  var DEFAULTS = { size: 18, line: 1.85, fontFam: 0, theme: 'paper', mode: 'scroll' };
+  var DEFAULTS = { size: 18, line: 1.85, fontFam: 0, theme: 'paper', mode: 'scroll', rw: 0, rh: 0 };
   var settings = Object.assign({}, DEFAULTS);
   var _resizeTimer = null;
 
@@ -169,14 +191,46 @@
     else { reader.style.setProperty('--rbg', '#fffdf6'); reader.style.setProperty('--rfg', '#3b3b3b'); reader.style.setProperty('--rh', '#f3f3f3'); }
     reader.style.setProperty('--rsize', settings.size + 'px');
     reader.style.setProperty('--rline', settings.line);
+    if (settings.rw) reader.style.width = settings.rw + 'px';
+    if (settings.rh) reader.style.height = settings.rh + 'px';
     q('#setFont').value = settings.size;
     q('#setLine').value = settings.line;
-    q('#setFontFam').value = settings.fontFam;
-    q('#setTheme').value = settings.theme;
-    q('#setMode').value = settings.mode;
+    q('#fontN').textContent = settings.size + 'px';
+    q('#lineN').textContent = (settings.line).toFixed(1);
+    if (selMode) selMode.set(settings.mode);
+    if (selFont) selFont.set(String(settings.fontFam));
+    if (selTheme) selTheme.set(settings.theme);
     reader.classList.toggle('mode-scroll', settings.mode === 'scroll');
     reader.classList.toggle('mode-page', settings.mode === 'page');
     if (state.book) requestAnimationFrame(function(){ showChapter(state.chapterIndex, state.pageIndex || 0, pageView.scrollTop || 0); });
+  }
+
+  // ---------- 自定义 Select 组件（组件库风格，Shadow DOM 隔离，无外部依赖） ----------
+  function findOpt(options, v) { for (var i = 0; i < options.length; i++) if (options[i].value === v) return options[i]; return null; }
+  function makeSelect(selEl, options, current, onChange) {
+    var t = selEl.querySelector('.sel-t'), val = selEl.querySelector('.sel-val'), p = selEl.querySelector('.sel-p');
+    function render() {
+      p.innerHTML = '';
+      options.forEach(function (o) {
+        var d = document.createElement('div');
+        d.className = 'opt' + (o.value === current ? ' on' : '');
+        d.textContent = o.label;
+        d.onclick = function (e) { e.stopPropagation(); current = o.value; val.textContent = o.label; render(); selEl.classList.remove('open'); if (onChange) onChange(o.value); };
+        p.appendChild(d);
+      });
+    }
+    function set(v) { current = v; var o = findOpt(options, v); val.textContent = o ? o.label : ''; render(); }
+    t.onclick = function (e) { e.stopPropagation(); var open = selEl.classList.contains('open'); closeAllSels(); if (!open) selEl.classList.add('open'); };
+    set(current);
+    return { set: set, get: function () { return current; } };
+  }
+  function closeAllSels() {
+    ['#selMode', '#selFontFam', '#selTheme'].forEach(function (id) { var el = q(id); if (el) el.classList.remove('open'); });
+  }
+  function initSelects() {
+    selMode = makeSelect(q('#selMode'), [{ value: 'scroll', label: '滚动阅读' }, { value: 'page', label: '分页阅读' }], settings.mode, function (v) { settings.mode = v; saveSettings(); applySettings(); });
+    selFont = makeSelect(q('#selFontFam'), [{ value: '0', label: '宋体 / 衬线' }, { value: '1', label: '黑体 / 无衬线' }], String(settings.fontFam), function (v) { settings.fontFam = +v; saveSettings(); applySettings(); });
+    selTheme = makeSelect(q('#selTheme'), [{ value: 'paper', label: '米色(纸质)' }, { value: 'dark', label: '深色(夜间)' }, { value: 'green', label: '护眼绿' }], settings.theme, function (v) { settings.theme = v; saveSettings(); applySettings(); });
   }
 
   // ---------- 工具 ----------
@@ -395,6 +449,28 @@
   // ---------- 拖拽 ----------
   (function initDrag() { var head = q('#rHead'), sx = 0, sy = 0, ox = 0, oy = 0, dragging = false; head.addEventListener('mousedown', function (e) { if (e.target.classList && e.target.classList.contains('apex')) return; dragging = true; sx = e.clientX; sy = e.clientY; var r = reader.getBoundingClientRect(); ox = r.left; oy = r.top; e.preventDefault(); }); window.addEventListener('mousemove', function (e) { if (!dragging) return; reader.style.left = Math.max(0, ox + (e.clientX - sx)) + 'px'; reader.style.top = Math.max(0, oy + (e.clientY - sy)) + 'px'; reader.style.right = 'auto'; reader.style.bottom = 'auto'; }); window.addEventListener('mouseup', function () { dragging = false; }); })();
 
+  // ---------- 右下角拖拽缩放 ----------
+  (function initResize() {
+    var h = q('#resizeH'), sx = 0, sy = 0, sw = 0, sh = 0, active = false;
+    h.addEventListener('mousedown', function (e) { active = true; sx = e.clientX; sy = e.clientY; sw = reader.offsetWidth; sh = reader.offsetHeight; e.preventDefault(); e.stopPropagation(); });
+    window.addEventListener('mousemove', function (e) {
+      if (!active) return;
+      var w = Math.max(320, sw + (e.clientX - sx));
+      var hh = Math.max(300, sh + (e.clientY - sy));
+      w = Math.min(w, window.innerWidth - 6);
+      hh = Math.min(hh, window.innerHeight - 6);
+      reader.style.width = w + 'px'; reader.style.height = hh + 'px';
+      if (state.book && settings.mode === 'page') showChapter(state.chapterIndex, state.pageIndex, pageView.scrollTop || 0);
+    });
+    window.addEventListener('mouseup', function () {
+      if (!active) return;
+      active = false;
+      settings.rw = reader.offsetWidth; settings.rh = reader.offsetHeight;
+      saveSettings();
+      if (state.book) showChapter(state.chapterIndex, state.pageIndex, pageView.scrollTop || 0);
+    });
+  })();
+
   // ---------- 事件 ----------
   adWidget.addEventListener('click', function (e) { if (e.target === adTopX) { hideAllStealth(); toast('已隐藏，按 Esc 可重新显示'); return; } openReader(); });
   adTopX.onclick = function (e) { e.stopPropagation(); hideAllStealth(); toast('已隐藏，按 Esc 可重新显示'); };
@@ -414,11 +490,8 @@
   q('#btnImport2').onclick = function () { fileInput.click(); };
   q('#btnImportDir').onclick = function () { folderInput.click(); };
   pageView.addEventListener('scroll', onScroll);
-  q('#setMode').onchange = function () { settings.mode = this.value; saveSettings(); applySettings(); };
-  q('#setFont').onchange = function () { settings.size = +this.value; saveSettings(); applySettings(); };
-  q('#setLine').onchange = function () { settings.line = +this.value; saveSettings(); applySettings(); };
-  q('#setFontFam').onchange = function () { settings.fontFam = +this.value; saveSettings(); applySettings(); };
-  q('#setTheme').onchange = function () { settings.theme = this.value; saveSettings(); applySettings(); };
+  q('#setFont').onchange = function () { settings.size = +this.value; q('#fontN').textContent = settings.size + 'px'; saveSettings(); applySettings(); };
+  q('#setLine').onchange = function () { settings.line = +this.value; q('#lineN').textContent = settings.line.toFixed(1); saveSettings(); applySettings(); };
   window.addEventListener('resize', function () { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(function () { if (state.book) showChapter(state.chapterIndex, state.pageIndex, pageView.scrollTop || 0); }, 200); });
 
   fileInput.addEventListener('change', function () { handleFiles(this.files); this.value = ''; });
@@ -447,8 +520,12 @@
     else if (e.key === '-') { settings.size = Math.max(14, settings.size - 1); saveSettings(); applySettings(); }
   });
 
+  // 点击任何非下拉面板的位置，关闭已打开的下拉
+  document.addEventListener('click', function () { closeAllSels(); });
+
   // ---------- 初始化 ----------
   loadSettings();
+  initSelects();
   applySettings();
   var init = gg('moyu', null);
   if (init && init.book) { state.book = init.book; state.chapterIndex = init.chapterIndex || 0; state.pageIndex = init.pageIndex || 0; showChapter(state.chapterIndex, state.pageIndex, init.scrollTop || 0); }
