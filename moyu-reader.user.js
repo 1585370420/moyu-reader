@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         工作助手 · 摸鱼小说阅读器
 // @namespace    moyu-reader
-// @version      1.3.0
+// @version      1.3.1
 // @description  低调小说阅读器：右下角假广告角标，跨标签页/跨网站同步，支持滚动与翻页双模式。
 // @author       1585370420
 // @match        *://*/*
@@ -9,8 +9,8 @@
 // @grant        GM_setValue
 // @grant        GM_addValueChangeListener
 // @run-at       document-idle
-// @updateURL    https://cdn.jsdelivr.net/gh/1585370420/moyu-reader@main/moyu-reader.user.js
-// @downloadURL  https://cdn.jsdelivr.net/gh/1585370420/moyu-reader@main/moyu-reader.user.js
+// @updateURL    https://cdn.jsdelivr.net/gh/1585370420/moyu-reader@latest/moyu-reader.user.js
+// @downloadURL  https://cdn.jsdelivr.net/gh/1585370420/moyu-reader@latest/moyu-reader.user.js
 // @homepageURL  https://github.com/1585370420/moyu-reader
 // @supportURL   https://github.com/1585370420/moyu-reader/issues
 // ==/UserScript==
